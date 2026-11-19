@@ -7,13 +7,6 @@ const Header = () => {
 
   const navigate = useNavigate();
 
-  const [searchAlbum, setSearchAlbum] = useState<string>("");
-
-  const onSearchAlbum = (value: string) => {
-    setSearchAlbum(value);
-    navigate('/', {state: {searchAlbum: value}});
-  };
-
   return (
     <>
       <HeaderSection>
@@ -29,10 +22,7 @@ const Header = () => {
         </HeaderNav>
       </HeaderSection>
 
-      <Search
-        searchAlbum={searchAlbum}
-        setSearchAlbum={onSearchAlbum}
-      />
+      <Search />
     </>
   )
 }

@@ -1,66 +1,60 @@
 
-import React, {useEffect, useRef, useState} from "react";
-import useFetch from "../../hooks/useFetch";
-import Album from "../Album/Album";
-import {useLocation} from "react-router";
+import React, {useEffect, useState, useRef} from "react";
 import {useSelector, useDispatch} from "react-redux";
-import {removeSong} from "../../redux/libraryActions";
 import {LibraryTitle} from "./styles";
+import {FAILED, IDLE, LOADING, SUCCEEDED} from "../../interfaces/Status";
+import {fetchSongs} from "../../redux/slices/librarySlice";
 import FeedbackModal from "../FeedbackModal/FeedbackModal";
+import {removeSong} from "../../redux/slices/savedSongsSlice";
+import {SongInfo} from "../../interfaces/SongInfo";
+import {Artist} from "../Artist/Artist";
 
 const Library = () => {
-    const location = useLocation();
-    const searchAlbum = location.state?.searchAlbum || '';
-    const [url, setUrl ] = useState<string>(
-      'https://www.theaudiodb.com/api/v1/json/123/trending.php?country=us&type=itunes&format=albums'
-    );
-    const { albums, isLoading, error } =  useFetch({url: url});
 
-    const savedSongs = useSelector((state: any) => state.songs.songs);
+  const dispatch = useDispatch<any>();
+  const albums = useSelector((state: any) => state.songs.songs);
+  const status = useSelector((state: any) => state.songs.status);
+  const hasSearched = useSelector((state: any) => state.search.hasSearched);
 
-    const dispatch = useDispatch();
-    const timeoutRef = useRef<number | null>(null);
-    const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
-    const [modalMessage, setModalMessage] = useState<string>("");
+  const timeoutRef = useRef<number | null>(null);
 
-    useEffect(() => {
-      return () => {
-        if (timeoutRef.current) {
-          window.clearTimeout(timeoutRef.current);
-        }
-      };
-    }, []);
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [modalMessage, setModalMessage] = useState<string>("");
 
-    useEffect(() => {
-      if (searchAlbum) {
-        setUrl(`https://www.theaudiodb.com/api/v1/json/123/searchalbum.php?s=${searchAlbum}`);
-      }
-    }, [searchAlbum])
+  const savedSongs = useSelector((state: {savedSongs: {songs: SongInfo[]}}) => state.savedSongs.songs);
 
-    const renderAlbums = () => (
-      <section>
-        <nav>
-          <ul>
-            {albums.map( (album: any) =>
-              <Album
-                key={album.idAlbum}
-                album={album}
-              />
-            )}
-          </ul>
-        </nav>
-      </section>
-    );
+  useEffect(() => {
+    status === IDLE && dispatch(fetchSongs());
+  }, [dispatch, status]);
+
+  if (hasSearched) return null;
+
+  let content;
+  switch (status) {
+    case LOADING:
+      content = <p>Loading...</p>;
+      break;
+    case SUCCEEDED:
+      content = albums && albums.map((album: any) => (
+        <Artist key={album.idArtist} idArtist={album.idArtist}/>
+      ))
+      break;
+      case FAILED:
+        content = <p>Failed to load albums.</p>;
+        break;
+    default:
+      content = null;
+  }
 
     // PUNTO 1 + 2 — Sección de canciones guardadas con botón de eliminación
     const renderSavedSongs = () => (
       <section>
         <LibraryTitle>Saved Songs</LibraryTitle>
-        {savedSongs.length === 0 ? (
+        {savedSongs && savedSongs.length === 0 ? (
           <p style={{ padding: '0 20px' }}>No saved songs yet.</p>
         ) : (
           <ul>
-            {savedSongs.map((song: any) => (
+            {savedSongs && savedSongs.map((song: any) => (
               <li key={song.idTrack} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 20px' }}>
                 <span>{song.strTrack} — {song.strArtist} ({song.strAlbum})</span>
                 <button onClick={() => onRemoveSong(song)}>
@@ -73,9 +67,9 @@ const Library = () => {
       </section>
     );
 
-    const onRemoveSong = (song: any) => {
+    const onRemoveSong = (song: SongInfo) => {
       dispatch(removeSong(song.idTrack));
-      setModalMessage(`"${song.strTrack || song.title || "Song"}" was removed from saved songs.`);
+      setModalMessage(`"${song.strTrack || "Song"}" was removed from saved songs.`);
       setIsModalOpen(true);
 
       if (timeoutRef.current) {
@@ -87,24 +81,18 @@ const Library = () => {
       }, 1800);
     };
 
-    const renderContent = () => {
-      if (isLoading) return <p>Loading...</p>
-      if (error) return <p>Error loading Albums</p>
-
-      return renderAlbums();
-    }
-
     return (
       <>
-          <LibraryTitle>Albums</LibraryTitle>
-          { renderContent() }
-          { renderSavedSongs() }
-          <FeedbackModal
-            isOpen={isModalOpen}
-            title="Song removed"
-            message={modalMessage}
-            onClose={() => setIsModalOpen(false)}
-          />
+        <LibraryTitle>Library</LibraryTitle>
+        {content}
+        { renderSavedSongs() }
+
+        <FeedbackModal
+          isOpen={isModalOpen}
+          title="Song removed"
+          message={modalMessage}
+          onClose={() => setIsModalOpen(false)}
+        />
       </>
     )
 }

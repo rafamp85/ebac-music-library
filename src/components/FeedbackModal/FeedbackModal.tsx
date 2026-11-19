@@ -22,7 +22,7 @@ const FeedbackModal = ({ isOpen, title = "Notification", message, onClose }: Fee
 
   return (
     <ModalOverlay onClick={onClose}>
-      <ModalCard role="dialog" aria-modal="true" aria-label={title} onClick={(event) => event.stopPropagation()}>
+      <ModalCard role="dialog" aria-modal="true" aria-label={title} onClick={( event: any) => event.stopPropagation()}>
         <ModalTitle>{title}</ModalTitle>
         <ModalMessage>{message}</ModalMessage>
         <ModalActions>

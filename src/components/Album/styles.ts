@@ -34,8 +34,10 @@ const AlbumTitle = styled.h4`
     color: transparent;
 `;
 
-const AlbumArtist = styled.span`
+const AlbumArtist = styled.button`
     display: inline-block;
+    border: 0;
+    font: inherit;
     font-size: .85rem;
     color: var(--muted);
     background: rgba(99, 102, 241, 0.06);
@@ -43,6 +45,9 @@ const AlbumArtist = styled.span`
     border-radius: 99px;
     align-self: start;
     cursor: pointer;
+    &:disabled {
+        cursor: wait;
+    }
     
     &:hover {
         background: rgba(99, 102, 241, 0.20);

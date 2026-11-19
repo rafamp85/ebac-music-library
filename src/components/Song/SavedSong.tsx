@@ -1,30 +1,17 @@
 import React from "react";
 import {useNavigate} from "react-router";
 import {SongArticle, SongButtonSpan, SongSpan} from "./styles";
-
-type SavedSongT = {
-  id: string;
-  idTrack: string;
-  idArtist?: string;
-  intTrackNumber?: string;
-  strTrack?: string;
-  strAlbum?: string;
-  strArtist?: string;
-  intDuration?: string;
-  title?: string;
-  artist?: string;
-  album?: string;
-};
+import {SongInfo} from "../../interfaces/SongInfo";
 
 interface SavedSongProps {
-  song: SavedSongT,
+  song: SongInfo,
   onRemoveSong?: (songId: string) => void,
 }
 
 const SavedSong = ({song, onRemoveSong}: SavedSongProps) => {
   const navigate = useNavigate();
 
-  const songTrackId = song.idTrack || song.id;
+  const songTrackId = song.idTrack;
   const totalSeconds = parseInt(song.intDuration || '0') / 1000;
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = Math.floor(totalSeconds % 60);
@@ -34,7 +21,7 @@ const SavedSong = ({song, onRemoveSong}: SavedSongProps) => {
 
   const onRemoveSongLibrary = () => {
     if (onRemoveSong) {
-      onRemoveSong(song.id);
+      onRemoveSong(song.idTrack);
     }
   }
 
@@ -45,12 +32,12 @@ const SavedSong = ({song, onRemoveSong}: SavedSongProps) => {
   return (
     <SongArticle>
       <SongSpan>{song.intTrackNumber || '-'}</SongSpan>
-      <SongSpan onClick={onSelectSong}>{song.strTrack || song.title}</SongSpan>
-      <SongSpan>{song.strArtist || song.artist}</SongSpan>
-      <SongSpan>{song.strAlbum || song.album}</SongSpan>
+      <SongSpan onClick={onSelectSong}>{song.strTrack}</SongSpan>
+      <SongSpan>{song.strArtist}</SongSpan>
+      <SongSpan>{song.strAlbum}</SongSpan>
       <SongSpan songPeriod={parseInt(song.intDuration || '0')}>{formattedDuration}</SongSpan>
       <SongButtonSpan className="delete-btn">
-        <button onClick={onRemoveSongLibrary} aria-label={`Remove ${song.strTrack || song.title} from saved songs`}>
+        <button onClick={onRemoveSongLibrary} aria-label={`Remove ${song.strTrack} from saved songs`}>
           <i className="fa fa-minus"></i>
         </button>
       </SongButtonSpan>
@@ -59,4 +46,3 @@ const SavedSong = ({song, onRemoveSong}: SavedSongProps) => {
 }
 
 export default SavedSong;
-

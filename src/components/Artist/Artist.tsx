@@ -1,25 +1,48 @@
-import React from "react";
-import {useLocation, useParams} from "react-router";
-import useFetch from "../../hooks/useFetch";
+import React, {useEffect} from "react";
+import {useDispatch, useSelector} from "react-redux";
+import {LOADING} from "../../interfaces/Status";
+import {fetchArtist, getArtistKey} from "../../redux/slices/artistSlice";
+import store from "../../redux/store";
 
 import './styles.css';
 
-export const Artist = () => {
-  const location = useLocation();
-  const params = useParams();
-  const idFromParams = params.id as string | undefined;
+interface ArtistProps {
+  idArtist: string;
+}
 
-  const idArtist = idFromParams || location.state?.idAlbum || '';
-  const url = idArtist ? `https://www.theaudiodb.com/api/v1/json/123/artist.php?i=${idArtist}` : '';
+interface ArtistInfo {
+  strArtist: string;
+  strArtistThumb: string;
+  strBiographyEN: string;
+}
 
-  const { artists, isLoading, error } =  useFetch({url});
-  const currentArtist = artists ? artists[0] : null;
+interface ArtistState {
+  artist: {
+    byId: Record<string, {
+      artists: ArtistInfo[] | null;
+      status: string;
+      error: string | null;
+    }>;
+  };
+}
+
+export const Artist = ({idArtist}: ArtistProps) => {
+  const dispatch = useDispatch<typeof store.dispatch>();
+  const entry = useSelector((state: ArtistState) => state.artist.byId[getArtistKey(idArtist)]);
+
+  useEffect(() => {
+    if (idArtist) {
+      dispatch(fetchArtist(idArtist));
+    }
+  }, [dispatch, idArtist]);
+
+  const currentArtist = entry?.artists?.[0];
 
   return (
     <section>
       <h2>Artist Info</h2>
-      {isLoading && <p>Loading...</p>}
-      {error && <p>Error: {error}</p>}
+      {entry?.status === LOADING && <p>Loading...</p>}
+      {entry?.error && <p>Error: {entry.error}</p>}
       {currentArtist && (
         <div className="artist-container">
           <h3>{currentArtist.strArtist}</h3>

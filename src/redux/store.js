@@ -1,10 +1,18 @@
-import {createStore} from "redux";
-import rootReducer from "./rootReducer";
+import {configureStore} from "@reduxjs/toolkit";
+import libraryReducer from "./slices/librarySlice";
+import searchReducer from "./slices/searchSlice";
+import artistReducer from "./slices/artistSlice";
+import songListReducer from "./slices/songListSlice";
+import savedSongsReducer from "./slices/savedSongsSlice";
 
-
-const store = createStore(
-  rootReducer,
-  window.__REDUX_DEVTOOLS_EXTENSION__ && window.__REDUX_DEVTOOLS_EXTENSION__()
-);
+const store = configureStore({
+  reducer: {
+    songs: libraryReducer,
+    search: searchReducer,
+    artist: artistReducer,
+    songList: songListReducer,
+    savedSongs: savedSongsReducer
+  }
+});
 
 export default store;

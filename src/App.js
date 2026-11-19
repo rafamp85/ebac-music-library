@@ -19,10 +19,9 @@ function App() {
         <Header />
         <Routes>
           <Route path="/" element={<Library />} />
-          <Route path="/album/:id" element={<SongsList />} />
+          <Route path="/song-list/:id" element={<SongsList />} />
           <Route path="/saved" element={<SavedSongsList />} />
           <Route path="/song/:id/" element={<SongDetails />} />
-          <Route path="/artist/:id" element={<Artist />} />
         </Routes>
       </div>
     </ThemeProvider>
