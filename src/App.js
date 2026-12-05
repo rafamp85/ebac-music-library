@@ -4,7 +4,6 @@ import {Route, Routes} from "react-router";
 import Header from "./components/Header/Header";
 import SongsList from "./components/Song/SongsList";
 import SavedSongsList from "./components/Song/SavedSongsList";
-import {Artist} from "./components/Artist/Artist";
 import {SongDetails} from "./components/Song/SongDetails";
 import {ThemeProvider} from "styled-components";
 import Themes from "./styles";
