@@ -59,7 +59,7 @@ const Search = () => {
           name="search"
           value={searchAlbum}
           onChange={(e: any) => setSearchAlbum(e.target.value)}
-          placeholder="Busca tu artisto favorito"
+          placeholder="Busca tu artista favorito"
         />
       </form>
 

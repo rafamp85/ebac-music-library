@@ -34,7 +34,7 @@ const Song = ({song, isAdded, onAddSong}: SongProps) => {
           <SongSpan onClick={onSelectArtist}>{song.strTrack}</SongSpan>
           <SongSpan>{song.strArtist}</SongSpan>
           <SongSpan>{song.strAlbum}</SongSpan>
-          <SongSpan songPeriod={parseInt(song.intDuration)}>{formattedDuration}</SongSpan>
+          <SongSpan $songPeriod={parseInt(song.intDuration)}>{formattedDuration}</SongSpan>
           {
             isAdded &&
               <SongButtonSpan className="delete-btn">

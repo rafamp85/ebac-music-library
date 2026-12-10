@@ -57,7 +57,10 @@ const Library = () => {
             {savedSongs && savedSongs.map((song: any) => (
               <li key={song.idTrack} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 20px' }}>
                 <span>{song.strTrack} — {song.strArtist} ({song.strAlbum})</span>
-                <button onClick={() => onRemoveSong(song)}>
+                <button
+                    onClick={() => onRemoveSong(song)}
+                    aria-label={`Remove ${song.strTrack}`}
+                >
                   <i className="fa fa-minus" />
                 </button>
               </li>

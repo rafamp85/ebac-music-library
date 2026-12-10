@@ -51,7 +51,6 @@ export const Album = ({album}: AlbumProps) => {
         {params: {s: artistName, a: collectionCensoredName}, signal: controller.signal}
       );
 
-      console.log( response );
       if (controller.signal.aborted) return;
 
       const normalize = (value: string) => value.trim().toLocaleLowerCase();
@@ -61,15 +60,12 @@ export const Album = ({album}: AlbumProps) => {
         normalize(item.strAlbum) === normalize(collectionCensoredName)
       );
 
-      console.log( matches );
-
       const ids = new Set(matches.map((item) => item.idAlbum));
       if (ids.size === 0) {
         setError("No se encontró este álbum en TheAudioDB.");
       } else if (ids.size > 1) {
         setError("Se encontraron varios álbumes coincidentes en TheAudioDB.");
       } else {
-        console.log( ids );
         const matchedAlbum = matches[0];
         navigate(`/song-list/${encodeURIComponent(matchedAlbum.idAlbum)}`, {
           state: {idAlbum: matchedAlbum.idAlbum, album: matchedAlbum},
